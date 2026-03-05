@@ -21,16 +21,26 @@
   - https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=nalefd
   - https://feeds.aps.org/rss/recent/prl.xml
   - https://rss.arxiv.org/rss/physics.optics
+  - https://rss.sciencedirect.com/publication/science/27094723
+  - https://opg.optica.org/rss/col_feed.xml
+  - https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=sciadv
+  - https://www.nature.com/nature.rss
+  - https://www.nature.com/srep.rss
 
 feed_labels:
   "https://link.springer.com/search.rss?query=photonix&sortBy=relevance": "PhotoniX"
   "https://link.springer.com/search.rss?query=elight&sortBy=relevance": "eLight"
-  "https://opg.optica.org/rss/jocn_feed.xml": "JOCN"
+  "https://opg.optica.org/rss/jocn_feed.xml": "Journal of Optical Communications and Networking"
   "https://feeds.aps.org/rss/recent/prxquantum.xml": "PRX Quantum"
   "https://www.nature.com/natelectron.rss": "Nature Electronics"
   "https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=nalefd": "Nano Letters"
-  "https://feeds.aps.org/rss/recent/prl.xml": "PRL"
+  "https://feeds.aps.org/rss/recent/prl.xml": "Physical Review Letters"
   "https://rss.arxiv.org/rss/physics.optics": "arXiv optics"
+  "https://rss.sciencedirect.com/publication/science/27094723": "Chip"
+  "https://opg.optica.org/rss/col_feed.xml": "Chinese Optics Letters"
+  "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=sciadv": "Science Advances"
+  "https://www.nature.com/nature.rss": "Nature"
+  "https://www.nature.com/srep.rss": "Scientific Reports"
 
 keywords:
   integrated photonics: 6
@@ -117,3 +127,6 @@ translation_cache_file: title_translation_cache.json
 library_file: library_index.json
 max_translation_cache_items: 20000
 max_state_items: 5000
+arxiv_use_api_full_scan: true
+arxiv_max_items: 200
+arxiv_api_batch_size: 200

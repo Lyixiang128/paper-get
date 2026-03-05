@@ -53,6 +53,9 @@ schtasks /Delete /TN "paper-scan" /F
 - `translation_cache_file`: Translation cache file path.
 - `max_translation_cache_items`: Max cached title translations.
 - `max_state_items`: Max stored IDs in dedup state.
+- `arxiv_use_api_full_scan`: For `rss.arxiv.org` feeds, use arXiv API instead of RSS window.
+- `arxiv_max_items`: Max items to pull from arXiv API per run.
+- `arxiv_api_batch_size`: Page size per arXiv API request (1-1000).
 
 ## Typical tuning
 - Increase `threshold` to reduce noise.

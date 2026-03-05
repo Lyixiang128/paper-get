@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 try:
@@ -48,6 +48,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "library_file": "library_index.json",
     "max_translation_cache_items": 20000,
     "max_state_items": 5000,
+    "arxiv_use_api_full_scan": True,
+    "arxiv_max_items": 200,
+    "arxiv_api_batch_size": 200,
 }
 
 
@@ -124,6 +127,8 @@ def load_config(path: Path) -> dict[str, Any]:
     config["max_state_items"] = max(100, int(config.get("max_state_items", 5000)))
     config["translation_timeout_sec"] = max(2, int(config.get("translation_timeout_sec", 8)))
     config["max_translation_cache_items"] = max(1000, int(config.get("max_translation_cache_items", 20000)))
+    config["arxiv_max_items"] = max(1, int(config.get("arxiv_max_items", 200)))
+    config["arxiv_api_batch_size"] = max(1, int(config.get("arxiv_api_batch_size", 200)))
     config["translation_source_lang"] = str(config.get("translation_source_lang", "auto")).strip() or "auto"
     config["translation_target_lang"] = str(config.get("translation_target_lang", "zh-CN")).strip() or "zh-CN"
     config["enable_title_translation"] = normalize_bool(
@@ -133,6 +138,10 @@ def load_config(path: Path) -> dict[str, Any]:
     config["open_html_after_scan"] = normalize_bool(
         config.get("open_html_after_scan", True),
         "open_html_after_scan",
+    )
+    config["arxiv_use_api_full_scan"] = normalize_bool(
+        config.get("arxiv_use_api_full_scan", True),
+        "arxiv_use_api_full_scan",
     )
 
     return config
@@ -483,7 +492,107 @@ def escape_markdown_text(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]()$])", r"\\\1", normalized)
 
 
-def fetch_feed_entries(feed_url: str, max_items: int) -> tuple[list[dict[str, Any]], int, bool, str]:
+def extract_arxiv_category(feed_url: str) -> str | None:
+    parsed = urlparse(feed_url)
+    if parsed.netloc.lower() != "rss.arxiv.org":
+        return None
+    path_parts = [part for part in parsed.path.split("/") if part]
+    if len(path_parts) >= 2 and path_parts[0].lower() == "rss":
+        return path_parts[1].strip()
+    query = parse_qs(parsed.query)
+    category = (query.get("category") or [""])[0].strip()
+    return category or None
+
+
+def fetch_arxiv_entries_via_api(
+    feed_url: str,
+    category: str,
+    target_items: int,
+    batch_size: int,
+) -> tuple[list[dict[str, Any]], int, bool, str]:
+    endpoint = "https://export.arxiv.org/api/query"
+    effective_target = max(1, target_items)
+    effective_batch = max(1, min(batch_size, 1000))
+    collected: list[dict[str, Any]] = []
+    total_available = 0
+    feed_title = f"arXiv {category}"
+    start = 0
+
+    while len(collected) < effective_target:
+        page_size = min(effective_batch, effective_target - len(collected))
+        query = urlencode(
+            {
+                "search_query": f"cat:{category}",
+                "start": start,
+                "max_results": page_size,
+                "sortBy": "submittedDate",
+                "sortOrder": "descending",
+            }
+        )
+        api_url = f"{endpoint}?{query}"
+        parsed = feedparser.parse(api_url)
+        if getattr(parsed, "bozo", False):
+            print(f"[warn] arXiv API parser reported issues for: {api_url}", file=sys.stderr)
+
+        if start == 0:
+            title_candidate = str(getattr(parsed, "feed", {}).get("title", "")).strip()
+            if title_candidate:
+                feed_title = title_candidate
+            total_raw = getattr(parsed, "feed", {}).get("opensearch_totalresults", 0)
+            try:
+                total_available = int(str(total_raw).strip())
+            except (TypeError, ValueError):
+                total_available = 0
+
+        entries = list(parsed.entries)
+        if not entries:
+            break
+
+        for entry in entries:
+            title = str(entry.get("title", "")).strip()
+            link = str(entry.get("link", "")).strip() or str(entry.get("id", "")).strip()
+            published = parse_entry_datetime(entry)
+            if not title:
+                continue
+            collected.append(
+                {
+                    "title": title,
+                    "link": link,
+                    "published": published,
+                    "feed_url": feed_url,
+                }
+            )
+            if len(collected) >= effective_target:
+                break
+
+        if len(entries) < page_size:
+            break
+        start += len(entries)
+
+    if total_available <= 0:
+        total_available = len(collected)
+
+    local_limit_hit = total_available > len(collected)
+    return collected, total_available, local_limit_hit, feed_title
+
+
+def fetch_feed_entries(
+    feed_url: str,
+    max_items: int,
+    arxiv_use_api_full_scan: bool,
+    arxiv_max_items: int,
+    arxiv_api_batch_size: int,
+) -> tuple[list[dict[str, Any]], int, bool, str]:
+    arxiv_category = extract_arxiv_category(feed_url)
+    if arxiv_use_api_full_scan and arxiv_category:
+        target_items = max(max_items, arxiv_max_items)
+        return fetch_arxiv_entries_via_api(
+            feed_url=feed_url,
+            category=arxiv_category,
+            target_items=target_items,
+            batch_size=arxiv_api_batch_size,
+        )
+
     parsed = feedparser.parse(feed_url)
     if getattr(parsed, "bozo", False):
         print(f"[warn] Feed parser reported issues for: {feed_url}", file=sys.stderr)
@@ -1165,6 +1274,9 @@ def main() -> int:
         entries, rss_returned, local_limit_hit, feed_title = fetch_feed_entries(
             feed_url,
             max_items=config["max_items_per_feed"],
+            arxiv_use_api_full_scan=config["arxiv_use_api_full_scan"],
+            arxiv_max_items=config["arxiv_max_items"],
+            arxiv_api_batch_size=config["arxiv_api_batch_size"],
         )
         feed_title = feed_labels.get(feed_url, feed_title)
         feed_title_map[feed_url] = feed_title
