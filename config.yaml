@@ -1,0 +1,119 @@
+﻿feeds:
+  - https://www.nature.com/nphoton.rss
+  - https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=apchd5
+  - https://pubs.aip.org/rss/site_1000015/1000010.xml
+  - https://link.springer.com/search.rss?query=elight&sortBy=relevance
+  - https://opg.optica.org/rss/aop_feed.xml
+  - https://www.science.org/action/showFeed?type=axatoc&feed=rss&jc=science
+  - https://opg.optica.org/rss/jlt_feed.xml
+  - https://onlinelibrary.wiley.com/feed/18638899/most-recent
+  - https://www.nature.com/lsa.rss
+  - https://www.nature.com/ncomms.rss
+  - https://www.nature.com/npjnanophoton.rss
+  - https://opg.optica.org/rss/optica_feed.xml
+  - https://opg.optica.org/rss/opex_feed.xml
+  - https://opg.optica.org/rss/ol_feed.xml
+  - https://opg.optica.org/rss/prj_feed.xml
+  - https://link.springer.com/search.rss?query=photonix&sortBy=relevance
+  - https://opg.optica.org/rss/jocn_feed.xml
+  - https://feeds.aps.org/rss/recent/prxquantum.xml
+  - https://www.nature.com/natelectron.rss
+  - https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=nalefd
+  - https://feeds.aps.org/rss/recent/prl.xml
+  - https://rss.arxiv.org/rss/physics.optics
+
+feed_labels:
+  "https://link.springer.com/search.rss?query=photonix&sortBy=relevance": "PhotoniX"
+  "https://link.springer.com/search.rss?query=elight&sortBy=relevance": "eLight"
+  "https://opg.optica.org/rss/jocn_feed.xml": "JOCN"
+  "https://feeds.aps.org/rss/recent/prxquantum.xml": "PRX Quantum"
+  "https://www.nature.com/natelectron.rss": "Nature Electronics"
+  "https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=nalefd": "Nano Letters"
+  "https://feeds.aps.org/rss/recent/prl.xml": "PRL"
+  "https://rss.arxiv.org/rss/physics.optics": "arXiv optics"
+
+keywords:
+  integrated photonics: 6
+  integrated photonic: 6
+  photonic integrated circuit: 7
+  photonic integrated circuits: 7
+  integrated optical: 4
+  silicon photonics: 6
+  silicon nitride: 4
+  heterogeneous integration: 5
+  co-packaged optics: 5
+  on-chip photonic: 5
+  on-chip optical: 4
+  optical interconnect: 4
+  waveguide: 3
+  ring resonator: 4
+  micro-ring: 3
+  grating coupler: 4
+  modulator: 4
+  electro-optic: 3
+  thermo-optic: 3
+  photodetector: 4
+  integrated laser: 4
+  microcomb: 4
+  lithium niobate: 7
+  linbo3: 6
+  lnoi: 7
+  thin-film lithium niobate: 8
+  tfln: 6
+  lithium niobate modulator: 9
+  electro-optic modulator: 7
+  polarization rotator: 6
+  polarization splitter: 6
+  polarization rotator splitter: 9
+  on-chip polarization rotator: 7
+  on-chip polarization splitter: 7
+  photonic neural network: 8
+  optical neural network: 8
+  optoelectronic hybrid neural network: 9
+  inverse design: 7
+  photonic integrated chip: 8
+  silicon photonic waveguide: 8
+  photonics: 3
+  neuromorphic photonics: 7
+  mach-zehnder modular: 8
+  mach-zehnder modulator: 9
+  mzi modulator: 8
+  wavelength division multiplexing: 7
+  wdm: 5
+  time division multiplexing: 6
+  tdm: 4
+  space division multiplexing: 7
+  sdm: 5
+  铌酸锂: 8
+  铌酸锂光电调制器: 10
+  马赫曾德尔调制器: 10
+  波分复用: 8
+  时分复用: 7
+  空分复用: 8
+  光电混合神经网络: 10
+  逆向设计: 8
+  光子集成芯片: 10
+  硅光子波导: 10
+  光子学: 3
+  光神经网络: 9
+  偏振旋转分束器: 10
+  光子神经网络: 9
+
+exclude_keywords:
+  - correction
+  - retraction
+
+threshold: 4
+max_items_per_feed: 200
+state_file: state.json
+output_file: today_hits.md
+html_output_file: today_hits.html
+open_html_after_scan: true
+enable_title_translation: true
+translation_source_lang: auto
+translation_target_lang: zh-CN
+translation_timeout_sec: 8
+translation_cache_file: title_translation_cache.json
+library_file: library_index.json
+max_translation_cache_items: 20000
+max_state_items: 5000
